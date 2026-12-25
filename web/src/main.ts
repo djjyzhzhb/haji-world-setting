@@ -115,7 +115,11 @@ function autoBuildDirectoryTree(): NavItem[] {
 
 // --- Import all markdown files ---
 const mdFiles = import.meta.glob('../../*.md', { query: '?raw', import: 'default' })
-const mdFilesDeep = import.meta.glob('../../**/*.md', { query: '?raw', import: 'default' })
+const mdFilesDeep = import.meta.glob([
+  '../../**/*.md',
+  '!../../_inbox/**',
+  '!../../故事/**',
+], { query: '?raw', import: 'default' })
 const allMdImports = { ...mdFiles, ...mdFilesDeep }
 
 const directoryTree: NavItem[] = autoBuildDirectoryTree()
@@ -1329,8 +1333,9 @@ buildFlatDocPaths()
 renderNavTree(directoryTree, navTree)
 initChangesSystem()
 initAnnotateHoverSystem()
-// 初始自动加载主页
-loadDocument('home.md')
+// Shared links open a published document directly, including on GitHub Pages.
+const initialDocument = new URLSearchParams(location.search).get('doc')
+loadDocument(initialDocument && docImportMap.has(initialDocument) ? initialDocument : 'home.md')
 
 // --- 屏蔽浏览器返回手势（含 iOS Safari 左滑返回） ---
 history.pushState(null, '', location.href)
